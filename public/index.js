@@ -257,13 +257,6 @@ topForm.addEventListener("submit", async event => {
 
 newTabButton.addEventListener("click", createNewTab);
 
-document.getElementById("sj-home-btn").addEventListener("click", () => {
-    const tab = getTab();
-    if (!tab) return;
-    tab.isHome = true;
-    switchTab(tab.id);
-});
-
 document.getElementById("sj-back-btn").addEventListener("click", () => {
     const tab = getTab();
     try { tab?.iframe?.contentWindow?.history.back(); } catch { /* Cross-origin access may be restricted. */ }
