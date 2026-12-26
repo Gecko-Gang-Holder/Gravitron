@@ -56,3 +56,14 @@ if (goto) {
 	address.value = goto;
 	navigate(goto).catch((error) => showErrorScreen(error.message, error.stack));
 }
+document.querySelectorAll(".shortcut-btn").forEach((btn) => {
+	btn.addEventListener("click", async () => {
+		const targetUrl = btn.dataset.url;
+		address.value = targetUrl;
+		try {
+			await navigate(targetUrl);
+		} catch (err) {
+			showErrorScreen(err.message, err.stack);
+		}
+	});
+});
