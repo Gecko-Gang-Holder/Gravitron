@@ -67,3 +67,16 @@ document.querySelectorAll(".shortcut-btn").forEach((btn) => {
 		}
 	});
 });
+
+document.getElementById("sj-home-btn").addEventListener("click", () => {
+	frameWrapper.style.display = "none";
+	frameElement.src = "about:blank";
+});
+
+document.getElementById("sj-back-btn").addEventListener("click", () => {
+	frameElement.contentWindow?.history.back();
+});
+
+document.getElementById("sj-reload-btn").addEventListener("click", () => {
+	frameElement.contentWindow?.location.reload();
+});
