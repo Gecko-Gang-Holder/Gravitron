@@ -7,7 +7,6 @@ A next-gen web proxy based on Scramjet used to bypass internet restrictions.
 #
 
 ## Supported Websites
-
 Some popular websites supported by Gravitron are:
 
 - [Google](https://google.com)
