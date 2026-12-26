@@ -15,7 +15,7 @@ Some popular websites supported by Gravitron are:
 - [ChatGPT](https://chatgpt.com)
 - [Reddit](https://reddit.com)
 - [now.gg](https://now.gg)
-- [Discord](https://discord.com)
+- [Discord](https://discord.com) (in my testing, only servers, no dms)
 - [Spotify](https://spotify.com)
 - [GeForce NOW](https://play.geforcenow.com/)
 
