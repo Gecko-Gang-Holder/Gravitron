@@ -1,1 +1,1 @@
-![Gravitron Logo](public/images/GravitronLargenobg)
+![Gravitron Logo](public/images/GravitronLargenobg.png)
