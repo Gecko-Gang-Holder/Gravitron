@@ -6,7 +6,7 @@
 		<title>Gravitron</title>
 		<link rel="icon" type="image/png" sizes="512x512" href="images/GravitronSmall.png" />	
 		<link rel="stylesheet" href="index.css">
-		<meta name="robots" content="noindex" /> <!-- Hides from google I think -->
+		<meta name="robots" content="noindex" />
 
 		<script src="bootstrap-init.js"></script>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,30 +15,27 @@
 	</head>
 	<body>
 		<div id="sj-frame-wrapper">
-	<div id="sj-top-bar">
-		<button type="button" id="sj-home-btn" title="Home">Home</button>
-		<button type="button" id="sj-back-btn" title="Back">&larr;</button>
-		<button type="button" id="sj-reload-btn" title="Reload">&#x21bb;</button>
-		<form id="sj-top-form">
-			<input id="sj-frame-url" type="text" placeholder="Enter URL..." autocomplete="off" />
-		</form>
-	</div>
-	<iframe id="sj-frame"></iframe>
-</div>
+			<div id="sj-top-bar">
+				<button type="button" id="sj-home-btn" title="Home">Home</button>
+				<button type="button" id="sj-back-btn" title="Back">&larr;</button>
+				<button type="button" id="sj-reload-btn" title="Reload">&#x21bb;</button>
+				<form id="sj-top-form">
+					<input id="sj-frame-url" type="text" placeholder="Enter URL..." autocomplete="off" />
+				</form>
+			</div>
+			<iframe id="sj-frame"></iframe>
+		</div>
 
-		
-
-				<div class="bg-animation">
-					<div id='stars'></div>
-					<div id='stars2'></div>
-					<div id='stars3'></div>
-					<div id='stars4'></div>
-				</div>
+		<div class="bg-animation" id="bg-particles">
+			<div id='stars'></div>
+			<div id='stars2'></div>
+			<div id='stars3'></div>
+			<div id='stars4'></div>
+		</div>
 
 		<div id="titleandinput">
 			<div class="flex-center logo-wrapper header-center">
-
-			<img src="images/GravitronLargenobg.png" alt="Gravitron Logo" style="width: 400px; margin: 0; margin-right: 20px;"/>
+				<img src="images/GravitronLargenobg.png" alt="Gravitron Logo" style="width: 400px; margin: 0; margin-right: 20px;"/>
 			</div>
 
 			<form id="sj-form" class="flex-center">
@@ -57,17 +54,41 @@
 				<a type="button" class="shortcut-btn1" href="ai.html">AI</a>
 			</div>
 		</div>
+
 		<div class="desc left-margin">
 			<p id="sj-error"></p>
 			<pre id="sj-error-code"></pre>
 		</div>
+
+
+		<div id="settings-modal" class="modal-overlay">
+			<div class="modal-box">
+				<div class="modal-header">
+					<h2>SETTINGS</h2>
+					<button type="button" id="close-settings-btn" class="modal-close">&times;</button>
+				</div>
+				<div class="setting-row">
+					<div>
+						<div class="setting-title">Background Particles</div>
+						<div class="setting-desc">Toggle animated stars</div>
+					</div>
+					<label class="switch">
+						<input type="checkbox" id="toggle-particles" checked />
+						<span class="slider"></span>
+					</label>
+				</div>
+			</div>
+		</div>
+
+		<footer>
+			<div>
+				<span>Created by Gecko Gang &bull; Built with <a title="The official Scramjet repo" href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a></span>
+				<a title="Gravitron repo" href="https://github.com/GeckoGangNetwork/Gravitron">Github</a>
+				<a title="License information" href="credits.html">Credits</a>
+				<button type="button" id="open-settings-btn" class="footer-settings-btn">Settings</button>
+			</div>
+		</footer>
+
 		<script src="index.js"></script>
-<footer>
-	<div>
-		<span>Created by Gecko Gang &bull; Built with <a title="The official Scramjet repo" href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a></span>
-		<a title="Gravitron repo" href="https://github.com/Gecko-Gang-Holder/Gravitron">Github</a>
-		<a title="License information" href="credits.html">Credits</a>
-	</div>
-</footer>
 	</body>
 </html>

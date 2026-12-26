@@ -396,3 +396,149 @@ footer {
   transform:translateY(-2px);
 	background: #111;
 }
+
+.footer-settings-btn {
+	background: #000;
+	color: #fff;
+	font-family: "Space Mono", monospace;
+	font-size: 14px;
+	padding: 6px 14px;
+	margin: 0 15px;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 50px;
+	cursor: pointer;
+	transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.footer-settings-btn:hover {
+	border-color: rgba(255, 255, 255, 0.7);
+	background: #111;
+	transform: translateY(-2px);
+}
+
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100vw;
+	height: 100vh;
+	background: rgba(0, 0, 0, 0.75);
+	backdrop-filter: blur(4px);
+	display: none;
+	justify-content: center;
+	align-items: center;
+	z-index: 10000;
+}
+
+.modal-overlay.open {
+	display: flex;
+}
+
+.modal-box {
+	background: #080808;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 16px;
+	width: 90%;
+	max-width: 400px;
+	padding: 20px 24px;
+	color: #fff;
+	box-sizing: border-box;
+}
+
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+	padding-bottom: 12px;
+	margin-bottom: 18px;
+}
+
+.modal-header h2 {
+	margin: 0;
+	font-size: 18px;
+	letter-spacing: 1px;
+}
+
+.modal-close {
+	background: none;
+	border: none;
+	color: #fff;
+	font-size: 24px;
+	cursor: pointer;
+	line-height: 1;
+	padding: 0 4px;
+	opacity: 0.7;
+	transition: opacity 0.2s;
+}
+
+.modal-close:hover {
+	opacity: 1;
+}
+
+.setting-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+}
+
+.setting-title {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.setting-desc {
+	font-size: 12px;
+	color: rgba(255, 255, 255, 0.514);
+	margin-top: 2px;
+}
+
+.switch {
+	position: relative;
+	display: inline-block;
+	width: 46px;
+	height: 24px;
+	flex-shrink: 0;
+}
+
+.switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.slider {
+	position: absolute;
+	cursor: pointer;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: #000;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	border-radius: 50px;
+	transition: 0.2s;
+}
+
+.slider:before {
+	position: absolute;
+	content: "";
+	height: 16px;
+	width: 16px;
+	left: 3px;
+	bottom: 3px;
+	background-color: #fff;
+	border-radius: 50%;
+	transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+	background-color: #fff;
+	border-color: #fff;
+}
+
+.switch input:checked + .slider:before {
+	background-color: #000;
+	transform: translateX(22px);
+}

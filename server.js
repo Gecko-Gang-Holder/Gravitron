@@ -21,7 +21,16 @@ app.post("/api/chat", async (req, res) => {
 			},
 			body: JSON.stringify({
 				model: "openrouter/free",
-				messages: [{ role: "user", content: req.body.prompt }]
+				messages: [
+					{
+						role: "system",
+						content: "You are Gravitron AI, a helpful assistant built into the Gravitron web proxy by Gecko Gang. Keep answers clear and concise. Please do not include markdown of any kind in your responses. Always provide direct and straightforward answers without additional formatting."
+					},
+					{
+						role: "user",
+						content: req.body.prompt
+					}
+				]
 			})
 		});
 

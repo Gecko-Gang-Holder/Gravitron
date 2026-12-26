@@ -93,3 +93,39 @@ document.getElementById("sj-back-btn").addEventListener("click", () => {
 document.getElementById("sj-reload-btn").addEventListener("click", () => {
 	frameElement.contentWindow?.location.reload();
 });
+
+const settingsModal = document.getElementById("settings-modal");
+const openSettingsBtn = document.getElementById("open-settings-btn");
+const closeSettingsBtn = document.getElementById("close-settings-btn");
+const toggleParticles = document.getElementById("toggle-particles");
+const bgParticles = document.getElementById("bg-particles");
+
+const savedParticles = localStorage.getItem("gravitron-particles");
+if (savedParticles === "off") {
+	toggleParticles.checked = false;
+	bgParticles.style.display = "none";
+}
+
+openSettingsBtn.addEventListener("click", () => {
+	settingsModal.classList.add("open");
+});
+
+closeSettingsBtn.addEventListener("click", () => {
+	settingsModal.classList.remove("open");
+});
+
+settingsModal.addEventListener("click", (e) => {
+	if (e.target === settingsModal) {
+		settingsModal.classList.remove("open");
+	}
+});
+
+toggleParticles.addEventListener("change", () => {
+	if (toggleParticles.checked) {
+		bgParticles.style.display = "block";
+		localStorage.setItem("gravitron-particles", "on");
+	} else {
+		bgParticles.style.display = "none";
+		localStorage.setItem("gravitron-particles", "off");
+	}
+});

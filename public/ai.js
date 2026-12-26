@@ -1,3 +1,7 @@
+if (localStorage.getItem("gravitron-particles") === "off") {
+	const bg = document.querySelector(".bg-animation");
+	if (bg) bg.style.display = "none";
+}
 document.addEventListener("DOMContentLoaded", () => {
 	const chatForm = document.getElementById("chat-form");
 	const chatBox = document.getElementById("chat-box");
