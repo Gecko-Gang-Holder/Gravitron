@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Gravitron AI</title>
+		<link rel="icon" type="image/png" sizes="512x512" href="images/GravitronSmall.png" />
+		<link rel="stylesheet" href="index.css" />
+		<link rel="stylesheet" href="ai.css" />
+		<meta name="robots" content="noindex" />
+
+		<link rel="preconnect" href="https://googleapis.com" />
+		<link rel="preconnect" href="https://gstatic.com" crossorigin />
+		<link
+			href="https://googleapis.com"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<div class="bg-animation">
+			<div id="stars"></div>
+			<div id="stars2"></div>
+			<div id="stars3"></div>
+			<div id="stars4"></div>
+		</div>
+
+		<div id="ai-container">
+			<div class="ai-header">
+				<div class="ai-header-left">
+					<img src="images/GravitronSmallnobg.png" alt="Gravitron" />
+					<h1>Gravitron AI</h1>
+				</div>
+				<div class="ai-header-actions">
+					<a href="index.html" class="pill-btn">&larr; Home</a>
+				</div>
+			</div>
+
+			<div id="chat-box">
+				<div class="msg ai">Ask about anything. First Response May Take a Moment.</div>
+			</div>
+
+			<form id="chat-form">
+				<input
+					id="ai-input"
+					type="text"
+					placeholder="Ask Gravitron AI..."
+					autocomplete="off"
+					required
+				/>
+				<button type="submit" id="send-btn" class="pill-btn">Send</button>
+			</form>
+
+			<div class="powered-by">
+				Powered by <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>
+			</div>
+		</div>
+
+		<footer>
+			<div>
+				<a title="Gravitron repo" href="https://github.com">Github</a>
+				<a title="License information" href="credits.html">Credits</a>
+			</div>
+		</footer>
+
+		<script src="ai.js"></script>
+	</body>
+</html>
