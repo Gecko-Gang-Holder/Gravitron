@@ -14,6 +14,11 @@
 		<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 	</head>
 	<body>
+		<div id="tab-bar" aria-label="Browser tabs">
+			<div id="tab-list"></div>
+			<button type="button" id="new-tab" title="New tab" aria-label="New tab">+</button>
+		</div>
+
 		<div id="sj-frame-wrapper">
 			<div id="sj-top-bar">
 				<button type="button" id="sj-home-btn" title="Home">Home</button>
@@ -23,7 +28,7 @@
 					<input id="sj-frame-url" type="text" placeholder="Enter URL..." autocomplete="off" />
 				</form>
 			</div>
-			<iframe id="sj-frame"></iframe>
+			<div id="sj-frame-host"></div>
 		</div>
 
 		<div class="bg-animation" id="bg-particles">
@@ -52,7 +57,7 @@
 				<button type="button" class="shortcut-btn" data-url="https://www.tiktok.com">Tiktok</button>
 				<button type="button" class="shortcut-btn" data-url="now.gg">Now.gg</button>
 				<a type="button" class="shortcut-btn1" href="ai.html">AI</a>
-				<a type="button" class="shortcut-btn1" id="add-shortcut">+</a>
+				<button type="button" class="shortcut-btn1" id="add-shortcut" aria-label="Add shortcut">+</button>
 			</div>
 		</div>
 

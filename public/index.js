@@ -1,241 +1,419 @@
 const form = document.getElementById("sj-form");
 const address = document.getElementById("sj-address");
 const frameWrapper = document.getElementById("sj-frame-wrapper");
-const frameElement = document.getElementById("sj-frame");
+const frameHost = document.getElementById("sj-frame-host");
 const frameUrl = document.getElementById("sj-frame-url");
 const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
 const topForm = document.getElementById("sj-top-form");
+const tabList = document.getElementById("tab-list");
+const newTabButton = document.getElementById("new-tab");
 
 let controller;
-let frame;
-async function init() {
-	controller = await initBootstrap();
+let controllerPromise;
+let tabs = [];
+let activeTabId = null;
+let nextTabId = 1;
 
-	const cachePlugin = new $scramjetUtils.HttpCachePlugin();
-	const urlWatcher = new $scramjetUtils.UrlWatcherPlugin((url) => {
-	if (document.activeElement !== frameUrl) {
-		frameUrl.value = url;
-	}
-});
-	const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(
-		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
-	);
+const STORAGE_KEY = "gravitron-tabs-v1";
 
-	frame = controller.createFrame(frameElement, {
-		plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
-	});
+function normalizeUrl(value) {
+    let url = String(value || "").trim();
+    if (!url) throw new Error("Enter a website address.");
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    const parsed = new URL(url);
+    if (!/^https?:$/.test(parsed.protocol)) throw new Error("Only HTTP and HTTPS addresses are supported.");
+    return parsed.href;
 }
 
-function showErrorScreen(error, details) {
-	frameWrapper.style.display = "none";
-	error.textContent = error;
-	errorCode.textContent = details;
+function getTab(id = activeTabId) {
+    return tabs.find(tab => tab.id === id) || null;
 }
 
-async function navigate(url) {
-	if (!frame || !controller) {
-		await init();
-	}
-	if (!url.startsWith("http")) {
-		url = `https://${url}`;
-	}
-	await frame.go(url);
-	frameWrapper.style.display = "flex";
+async function ensureController() {
+    if (controller) return controller;
+    if (!controllerPromise) {
+        controllerPromise = initBootstrap().then(instance => {
+            controller = instance;
+            return controller;
+        }).catch(err => {
+            controllerPromise = null;
+            throw err;
+        });
+    }
+    return controllerPromise;
 }
 
-form.addEventListener("submit", async (e) => {
-	e.preventDefault();
-	try {
-		await navigate(address.value);
-	} catch (error) {
-		showErrorScreen(error.message, error.stack);
-	}
-});
-
-topForm.addEventListener("submit", async (e) => {
-	e.preventDefault();
-	try {
-		await navigate(frameUrl.value);
-	} catch (err) {
-		showErrorScreen(err.message, err.stack);
-	}
-});
-
-
-const goto = new URL(location.href).searchParams.get("goto");
-if (goto) {
-	history.replaceState(null, "", location.pathname);
-	address.value = goto;
-	navigate(goto).catch((error) => showErrorScreen(error.message, error.stack));
+function persistTabs() {
+    const saved = tabs.map(tab => ({ id: tab.id, url: tab.url, title: tab.title, isHome: tab.isHome }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ tabs: saved, activeTabId }));
 }
-document.querySelectorAll(".shortcut-btn").forEach((btn) => {
-	btn.addEventListener("click", async () => {
-		const targetUrl = btn.dataset.url;
-		address.value = targetUrl;
-		try {
-			await navigate(targetUrl);
-		} catch (err) {
-			showErrorScreen(err.message, err.stack);
-		}
-	});
+
+function tabTitleFromUrl(url) {
+    if (!url) return "New Tab";
+    try {
+        const host = new URL(url).hostname.replace(/^www\./, "");
+        return host || "New Tab";
+    } catch {
+        return "New Tab";
+    }
+}
+
+function renderTab(tab) {
+    const button = document.createElement("div");
+    button.className = "browser-tab";
+    button.dataset.tabId = String(tab.id);
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-label", tab.title);
+    button.tabIndex = 0;
+
+    const title = document.createElement("span");
+    title.className = "browser-tab-title";
+    title.textContent = tab.title;
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "browser-tab-close";
+    close.textContent = "×";
+    close.title = "Close tab";
+    close.setAttribute("aria-label", "Close tab");
+    close.addEventListener("click", event => {
+        event.stopPropagation();
+        closeTab(tab.id);
+    });
+
+    button.append(title, close);
+    button.addEventListener("click", () => switchTab(tab.id));
+    button.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            switchTab(tab.id);
+        }
+    });
+    tab.button = button;
+    tab.titleElement = title;
+    tabList.appendChild(button);
+}
+
+function updateTabTitle(tab, title) {
+    tab.title = title || tabTitleFromUrl(tab.url);
+    if (tab.titleElement) tab.titleElement.textContent = tab.title;
+    if (tab.button) tab.button.setAttribute("aria-label", tab.title);
+}
+
+function createTab({ url = "", title = "New Tab", isHome = true, activate = true, id = null } = {}) {
+    const tab = {
+        id: id ?? nextTabId++,
+        url,
+        title: title || "New Tab",
+        isHome,
+        frame: null,
+        iframe: null,
+        button: null,
+        titleElement: null,
+        creatingFrame: null,
+    };
+    nextTabId = Math.max(nextTabId, Number(tab.id) + 1);
+    tabs.push(tab);
+    renderTab(tab);
+    if (activate) switchTab(tab.id);
+    persistTabs();
+    return tab;
+}
+
+function switchTab(id) {
+    const selected = getTab(id);
+    if (!selected) return;
+    activeTabId = selected.id;
+
+    for (const tab of tabs) {
+        const active = tab.id === selected.id;
+        tab.button?.classList.toggle("active", active);
+        tab.button?.setAttribute("aria-selected", String(active));
+        tab.iframe?.classList.toggle("active", active && !tab.isHome);
+    }
+
+    if (selected.isHome) {
+        frameWrapper.style.display = "none";
+        address.value = selected.url || "";
+    } else {
+        frameWrapper.style.display = "flex";
+        frameUrl.value = selected.url || "";
+        error.textContent = "";
+        errorCode.textContent = "";
+    }
+    selected.button?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    persistTabs();
+}
+
+async function ensureTabFrame(tab) {
+    if (tab.frame) return tab.frame;
+    if (tab.creatingFrame) return tab.creatingFrame;
+
+    tab.creatingFrame = (async () => {
+        const sharedController = await ensureController();
+        const iframe = document.createElement("iframe");
+        iframe.className = "sj-tab-frame";
+        iframe.setAttribute("title", tab.title || "Browser tab");
+        iframe.setAttribute("allow", "clipboard-read; clipboard-write; fullscreen; autoplay");
+        iframe.setAttribute("referrerpolicy", "no-referrer");
+        frameHost.appendChild(iframe);
+        tab.iframe = iframe;
+
+        const cachePlugin = new $scramjetUtils.HttpCachePlugin();
+        const urlWatcher = new $scramjetUtils.UrlWatcherPlugin(url => {
+            tab.url = String(url);
+            updateTabTitle(tab, tabTitleFromUrl(tab.url));
+            if (activeTabId === tab.id) frameUrl.value = tab.url;
+            persistTabs();
+        });
+        const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(url =>
+            new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
+        );
+
+        tab.frame = sharedController.createFrame(iframe, {
+            plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+        });
+        return tab.frame;
+    })();
+
+    try {
+        return await tab.creatingFrame;
+    } finally {
+        tab.creatingFrame = null;
+    }
+}
+
+function showErrorScreen(message, details = "") {
+    frameWrapper.style.display = "none";
+    error.textContent = message || "Something went wrong.";
+    errorCode.textContent = details || "";
+}
+
+async function navigate(value, tabId = activeTabId) {
+    const tab = getTab(tabId);
+    if (!tab) throw new Error("There is no active tab.");
+    const url = normalizeUrl(value);
+    const frame = await ensureTabFrame(tab);
+    tab.isHome = false;
+    tab.url = url;
+    updateTabTitle(tab, tabTitleFromUrl(url));
+    if (activeTabId === tab.id) {
+        frameWrapper.style.display = "flex";
+        frameUrl.value = url;
+        address.value = url;
+        error.textContent = "";
+        errorCode.textContent = "";
+        tab.iframe.classList.add("active");
+    }
+    persistTabs();
+    await frame.go(url);
+    return url;
+}
+
+function closeTab(id) {
+    const index = tabs.findIndex(tab => tab.id === id);
+    if (index === -1) return;
+    const wasActive = activeTabId === id;
+    const [tab] = tabs.splice(index, 1);
+    tab.iframe?.remove();
+    tab.button?.remove();
+
+    if (tabs.length === 0) {
+        createTab({ isHome: true, activate: true });
+        return;
+    }
+    if (wasActive) {
+        const next = tabs[Math.min(index, tabs.length - 1)];
+        switchTab(next.id);
+    } else {
+        persistTabs();
+    }
+}
+
+function createNewTab() {
+    const tab = createTab({ isHome: true, title: "New Tab", activate: true });
+    address.value = "";
+    return tab;
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await navigate(address.value);
+    } catch (err) {
+        showErrorScreen(err.message, err.stack);
+    }
 });
+
+topForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await navigate(frameUrl.value);
+    } catch (err) {
+        showErrorScreen(err.message, err.stack);
+    }
+});
+
+newTabButton.addEventListener("click", createNewTab);
+
+document.getElementById("sj-home-btn").addEventListener("click", () => {
+    const tab = getTab();
+    if (!tab) return;
+    tab.isHome = true;
+    switchTab(tab.id);
+});
+
+document.getElementById("sj-back-btn").addEventListener("click", () => {
+    const tab = getTab();
+    try { tab?.iframe?.contentWindow?.history.back(); } catch { /* Cross-origin access may be restricted. */ }
+});
+
+document.getElementById("sj-reload-btn").addEventListener("click", () => {
+    const tab = getTab();
+    try { tab?.iframe?.contentWindow?.location.reload(); } catch { /* Scramjet controls the proxied frame. */ }
+});
+
+// Keyboard shortcuts: Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1..9.
+document.addEventListener("keydown", event => {
+    if (!event.ctrlKey || event.altKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "t") {
+        event.preventDefault();
+        createNewTab();
+    } else if (key === "w") {
+        event.preventDefault();
+        closeTab(activeTabId);
+    } else if (key === "tab") {
+        event.preventDefault();
+        if (!tabs.length) return;
+        const index = tabs.findIndex(tab => tab.id === activeTabId);
+        const direction = event.shiftKey ? -1 : 1;
+        const nextIndex = (index + direction + tabs.length) % tabs.length;
+        switchTab(tabs[nextIndex].id);
+    } else if (/^[1-9]$/.test(key)) {
+        event.preventDefault();
+        const tab = tabs[Number(key) - 1];
+        if (tab) switchTab(tab.id);
+    }
+});
+
+// Existing homepage shortcuts continue to navigate the currently selected tab.
+document.querySelectorAll("#sj-shortcuts .shortcut-btn").forEach(button => {
+    button.addEventListener("click", async () => {
+        try { await navigate(button.dataset.url); }
+        catch (err) { showErrorScreen(err.message, err.stack); }
+    });
+});
+
+// User-created shortcuts, stored separately from the built-in shortcuts.
 const shortcutsContainer = document.getElementById("sj-shortcuts");
 const addShortcutBtn = document.getElementById("add-shortcut");
-
-let savedShortcuts = JSON.parse(
-    localStorage.getItem("gravitron-shortcuts") || "[]"
-);
-
+let savedShortcuts = [];
+try { savedShortcuts = JSON.parse(localStorage.getItem("gravitron-shortcuts") || "[]"); }
+catch { savedShortcuts = []; }
 
 function createShortcut(name, url) {
     const wrapper = document.createElement("div");
     wrapper.className = "shortcut-item";
-
-    const btn = document.createElement("button");
-
-    btn.className = "shortcut-btn";
-    btn.textContent = name;
-    btn.dataset.url = url;
-
-    btn.addEventListener("click", async () => {
-        address.value = url;
-
-        try {
-            await navigate(url);
-        } catch (err) {
-            showErrorScreen(err.message, err.stack);
-        }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shortcut-btn";
+    button.textContent = name;
+    button.addEventListener("click", async () => {
+        try { await navigate(url); }
+        catch (err) { showErrorScreen(err.message, err.stack); }
     });
-
-    // Delete button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "remove-shortcut";
-    deleteBtn.textContent = "×";
-    deleteBtn.title = "Remove shortcut";
-
-    deleteBtn.addEventListener("click", () => {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-shortcut";
+    remove.textContent = "×";
+    remove.title = "Remove shortcut";
+    remove.addEventListener("click", () => {
         wrapper.remove();
-
-        savedShortcuts = savedShortcuts.filter(shortcut =>
-            !(shortcut.name === name && shortcut.url === url)
-        );
-
-        localStorage.setItem(
-            "gravitron-shortcuts",
-            JSON.stringify(savedShortcuts)
-        );
+        savedShortcuts = savedShortcuts.filter(item => !(item.name === name && item.url === url));
+        localStorage.setItem("gravitron-shortcuts", JSON.stringify(savedShortcuts));
     });
-
-    wrapper.appendChild(btn);
-    wrapper.appendChild(deleteBtn);
-
+    wrapper.append(button, remove);
     shortcutsContainer.insertBefore(wrapper, addShortcutBtn);
 }
 
-// Load saved shortcuts
-savedShortcuts.forEach(shortcut => {
-    createShortcut(shortcut.name, shortcut.url);
+savedShortcuts.forEach(item => {
+    if (item && typeof item.name === "string" && typeof item.url === "string") createShortcut(item.name, item.url);
 });
 
-// Show the add form
-addShortcutBtn.addEventListener("click", () => {
+addShortcutBtn?.addEventListener("click", () => {
     if (document.getElementById("shortcut-form")) return;
-
-    const form = document.createElement("div");
-    form.id = "shortcut-form";
-
-    form.innerHTML = `
-        <input id="shortcut-name" placeholder="Name">
-        <input id="shortcut-url" placeholder="Website URL">
-        <button id="save-shortcut">Add</button>
-        <button id="cancel-shortcut">Cancel</button>
-    `;
-
-    shortcutsContainer.insertBefore(form, addShortcutBtn);
-
+    const shortcutForm = document.createElement("div");
+    shortcutForm.id = "shortcut-form";
+    shortcutForm.innerHTML = '<input id="shortcut-name" placeholder="Name" maxlength="24"><input id="shortcut-url" placeholder="Website URL"><button type="button" id="save-shortcut">Add</button><button type="button" id="cancel-shortcut">Cancel</button>';
+    shortcutsContainer.insertBefore(shortcutForm, addShortcutBtn);
     document.getElementById("save-shortcut").addEventListener("click", () => {
         const name = document.getElementById("shortcut-name").value.trim();
         let url = document.getElementById("shortcut-url").value.trim();
-
         if (!name || !url) return;
-
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            url = "https://" + url;
-        }
-
-        try {
-            new URL(url);
-        } catch {
-            alert("Please enter a valid URL.");
-            return;
-        }
-
-        const shortcut = { name, url };
-
-        savedShortcuts.push(shortcut);
-
-        localStorage.setItem(
-            "gravitron-shortcuts",
-            JSON.stringify(savedShortcuts)
-        );
-
+        try { url = normalizeUrl(url); }
+        catch { alert("Please enter a valid website URL."); return; }
+        const item = { name, url };
+        savedShortcuts.push(item);
+        localStorage.setItem("gravitron-shortcuts", JSON.stringify(savedShortcuts));
         createShortcut(name, url);
-        form.remove();
+        shortcutForm.remove();
     });
-
-    document.getElementById("cancel-shortcut").addEventListener("click", () => {
-        form.remove();
-    });
+    document.getElementById("cancel-shortcut").addEventListener("click", () => shortcutForm.remove());
 });
 
-
-document.getElementById("sj-home-btn").addEventListener("click", () => {
-	frameWrapper.style.display = "none";
-	frameElement.src = "about:blank";
-});
-
-document.getElementById("sj-back-btn").addEventListener("click", () => {
-	frameElement.contentWindow?.history.back();
-});
-
-document.getElementById("sj-reload-btn").addEventListener("click", () => {
-	frameElement.contentWindow?.location.reload();
-});
-
+// Existing settings and particle preference.
 const settingsModal = document.getElementById("settings-modal");
 const openSettingsBtn = document.getElementById("open-settings-btn");
 const closeSettingsBtn = document.getElementById("close-settings-btn");
 const toggleParticles = document.getElementById("toggle-particles");
 const bgParticles = document.getElementById("bg-particles");
 
-const savedParticles = localStorage.getItem("gravitron-particles");
-if (savedParticles === "off") {
-	toggleParticles.checked = false;
-	bgParticles.style.display = "none";
+if (localStorage.getItem("gravitron-particles") === "off") {
+    toggleParticles.checked = false;
+    bgParticles.style.display = "none";
+}
+openSettingsBtn.addEventListener("click", () => settingsModal.classList.add("open"));
+closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
+settingsModal.addEventListener("click", event => {
+    if (event.target === settingsModal) settingsModal.classList.remove("open");
+});
+toggleParticles.addEventListener("change", () => {
+    const enabled = toggleParticles.checked;
+    bgParticles.style.display = enabled ? "block" : "none";
+    localStorage.setItem("gravitron-particles", enabled ? "on" : "off");
+});
+
+async function restoreTabs() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { saved = null; }
+    if (!saved || !Array.isArray(saved.tabs) || saved.tabs.length === 0) {
+        createTab({ isHome: true, activate: true });
+        return;
+    }
+    for (const item of saved.tabs) {
+        const tab = createTab({
+            id: Number.isFinite(Number(item.id)) ? Number(item.id) : null,
+            url: typeof item.url === "string" ? item.url : "",
+            title: typeof item.title === "string" ? item.title : "New Tab",
+            isHome: item.isHome !== false,
+            activate: false,
+        });
+        if (!tab.isHome && tab.url) {
+            try { await navigate(tab.url, tab.id); }
+            catch (err) { console.warn("Could not restore tab", tab.url, err); tab.isHome = true; }
+        }
+    }
+    const restoredActive = tabs.some(tab => tab.id === saved.activeTabId) ? saved.activeTabId : tabs[0].id;
+    switchTab(restoredActive);
 }
 
-openSettingsBtn.addEventListener("click", () => {
-	settingsModal.classList.add("open");
-});
-
-closeSettingsBtn.addEventListener("click", () => {
-	settingsModal.classList.remove("open");
-});
-
-settingsModal.addEventListener("click", (e) => {
-	if (e.target === settingsModal) {
-		settingsModal.classList.remove("open");
-	}
-});
-
-toggleParticles.addEventListener("change", () => {
-	if (toggleParticles.checked) {
-		bgParticles.style.display = "block";
-		localStorage.setItem("gravitron-particles", "on");
-	} else {
-		bgParticles.style.display = "none";
-		localStorage.setItem("gravitron-particles", "off");
-	}
-});
-
+// Handle Scramjet's escaped-link return route without losing the saved tab list.
+const goto = new URL(location.href).searchParams.get("goto");
+if (goto) {
+    history.replaceState(null, "", location.pathname);
+    restoreTabs().then(() => navigate(goto)).catch(err => showErrorScreen(err.message, err.stack));
+} else {
+    restoreTabs();
+}
