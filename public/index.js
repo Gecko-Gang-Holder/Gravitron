@@ -80,6 +80,115 @@ document.querySelectorAll(".shortcut-btn").forEach((btn) => {
 		}
 	});
 });
+const shortcutsContainer = document.getElementById("sj-shortcuts");
+const addShortcutBtn = document.getElementById("add-shortcut");
+
+let savedShortcuts = JSON.parse(
+    localStorage.getItem("gravitron-shortcuts") || "[]"
+);
+
+
+function createShortcut(name, url) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "shortcut-item";
+
+    const btn = document.createElement("button");
+
+    btn.className = "shortcut-btn";
+    btn.textContent = name;
+    btn.dataset.url = url;
+
+    btn.addEventListener("click", async () => {
+        address.value = url;
+
+        try {
+            await navigate(url);
+        } catch (err) {
+            showErrorScreen(err.message, err.stack);
+        }
+    });
+
+    // Delete button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "remove-shortcut";
+    deleteBtn.textContent = "×";
+    deleteBtn.title = "Remove shortcut";
+
+    deleteBtn.addEventListener("click", () => {
+        wrapper.remove();
+
+        savedShortcuts = savedShortcuts.filter(shortcut =>
+            !(shortcut.name === name && shortcut.url === url)
+        );
+
+        localStorage.setItem(
+            "gravitron-shortcuts",
+            JSON.stringify(savedShortcuts)
+        );
+    });
+
+    wrapper.appendChild(btn);
+    wrapper.appendChild(deleteBtn);
+
+    shortcutsContainer.insertBefore(wrapper, addShortcutBtn);
+}
+
+// Load saved shortcuts
+savedShortcuts.forEach(shortcut => {
+    createShortcut(shortcut.name, shortcut.url);
+});
+
+// Show the add form
+addShortcutBtn.addEventListener("click", () => {
+    if (document.getElementById("shortcut-form")) return;
+
+    const form = document.createElement("div");
+    form.id = "shortcut-form";
+
+    form.innerHTML = `
+        <input id="shortcut-name" placeholder="Name">
+        <input id="shortcut-url" placeholder="Website URL">
+        <button id="save-shortcut">Add</button>
+        <button id="cancel-shortcut">Cancel</button>
+    `;
+
+    shortcutsContainer.insertBefore(form, addShortcutBtn);
+
+    document.getElementById("save-shortcut").addEventListener("click", () => {
+        const name = document.getElementById("shortcut-name").value.trim();
+        let url = document.getElementById("shortcut-url").value.trim();
+
+        if (!name || !url) return;
+
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "https://" + url;
+        }
+
+        try {
+            new URL(url);
+        } catch {
+            alert("Please enter a valid URL.");
+            return;
+        }
+
+        const shortcut = { name, url };
+
+        savedShortcuts.push(shortcut);
+
+        localStorage.setItem(
+            "gravitron-shortcuts",
+            JSON.stringify(savedShortcuts)
+        );
+
+        createShortcut(name, url);
+        form.remove();
+    });
+
+    document.getElementById("cancel-shortcut").addEventListener("click", () => {
+        form.remove();
+    });
+});
+
 
 document.getElementById("sj-home-btn").addEventListener("click", () => {
 	frameWrapper.style.display = "none";
@@ -129,3 +238,4 @@ toggleParticles.addEventListener("change", () => {
 		localStorage.setItem("gravitron-particles", "off");
 	}
 });
+

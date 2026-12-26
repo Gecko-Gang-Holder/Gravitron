@@ -1,6 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap");
 
+html, body {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+}
+
 body {
+	overflow: hidden;
 	font-family: "Space Mono", Arial, Helvetica, sans-serif;
 	margin: 0;
 	background: #000;
@@ -37,15 +44,23 @@ body {
 	left: 0;
 	width: 100vw;
 	height: 100vh;
+	height: 100dvh;
+	box-sizing: border-box;
+	overflow: hidden;
 	display: none;
 	flex-direction: column;
 	background: #000;
 	z-index: 9999;
 }
 
+
+
 #sj-frame {
 	border: none;
-	flex: 1;
+	flex: 1 1 auto;
+	min-height: 0;
+	min-width: 0;
+	display: block;
 	width: 100%;
 	background-color: #111;
 }
@@ -185,6 +200,9 @@ footer a:hover {
 
 #sj-top-bar {
 	display: flex;
+	flex: 0 0 auto;
+	min-height: 42px;
+	box-sizing: border-box;
 	align-items: center;
 	gap: 8px;
 	padding: 6px 12px;
@@ -234,8 +252,6 @@ footer a:hover {
 #sj-frame-url:focus {
 	border-color: rgba(255, 255, 255, 0.7);
 }
-
-
 
 .bg-animation {
   position: fixed;
@@ -541,4 +557,83 @@ footer {
 .switch input:checked + .slider:before {
 	background-color: #000;
 	transform: translateX(22px);
+}
+
+
+#shortcut-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+#shortcut-form input {
+    background: #000;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    width: 120px;
+}
+
+#shortcut-form input:focus {
+    border-color: rgba(255,255,255,0.7);
+}
+
+#shortcut-form button {
+    background: #000;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#shortcut-form button:hover {
+    background: #171717;
+    border-color: white;
+}
+
+
+.shortcut-item {
+    position: relative;
+    display: inline-flex;
+}
+
+.remove-shortcut {
+    position: absolute;
+    top: -6px;
+    right: -5px;
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: #292929;
+    color: white;
+    border: 1px solid #666;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+.shortcut-item:hover .remove-shortcut {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.remove-shortcut:hover {
+    background: #a83232;
+    border-color: #a83232;
 }
