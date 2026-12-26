@@ -197,10 +197,11 @@ footer a:hover {
 	color: #fff;
 	font-family: inherit;
 	font-size: 12px;
-	padding: 4px 10px;
+	padding: 6px 12px;
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	border-radius: 50px;
 	cursor: pointer;
+	flex-shrink: 0;
 	transition: border-color 0.2s, background 0.2s;
 }
 
@@ -209,20 +210,31 @@ footer a:hover {
 	background: #151515;
 }
 
-#sj-frame-url {
+#sj-top-form {
 	flex: 1;
-	margin: 0;
-	padding: 4px 12px;
-	background: #000;
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	border-radius: 50px;
-	color: rgba(255, 255, 255, 0.8);
-	font-family: "Space Mono", monospace;
-	font-size: 12px;
-	text-overflow: ellipsis;
-	overflow: hidden;
-	white-space: nowrap;
+	display: flex;
+	min-width: 0;
 }
+
+#sj-frame-url {
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 6px 14px;
+	background: #000;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 50px;
+	color: #fff;
+	font-family: "Space Mono", monospace;
+	font-size: 16px;
+	outline: none;
+	transition: border-color 0.2s;
+}
+
+#sj-frame-url:focus {
+	border-color: rgba(255, 255, 255, 0.7);
+}
+
 
 
 .bg-animation {

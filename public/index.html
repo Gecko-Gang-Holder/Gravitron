@@ -18,7 +18,9 @@
 		<button type="button" id="sj-home-btn" title="Home">Home</button>
 		<button type="button" id="sj-back-btn" title="Back">&larr;</button>
 		<button type="button" id="sj-reload-btn" title="Reload">&#x21bb;</button>
-		<p id="sj-frame-url"></p>
+		<form id="sj-top-form">
+			<input id="sj-frame-url" type="text" placeholder="Enter URL..." autocomplete="off" />
+		</form>
 	</div>
 	<iframe id="sj-frame"></iframe>
 </div>
@@ -48,6 +50,7 @@
 			<div id="sj-shortcuts">
 				<button type="button" class="shortcut-btn" data-url="https://google.com">Google</button>
 				<button type="button" class="shortcut-btn" data-url="https://youtube.com">YouTube</button>
+				<button type="button" class="shortcut-btn" data-url="https://www.tiktok.com">Tiktok</button>
 			</div>
 		</div>
 		<div class="desc left-margin">

@@ -13,8 +13,10 @@ async function init() {
 
 	const cachePlugin = new $scramjetUtils.HttpCachePlugin();
 	const urlWatcher = new $scramjetUtils.UrlWatcherPlugin((url) => {
-		frameUrl.textContent = url;
-	});
+	if (document.activeElement !== frameUrl) {
+		frameUrl.value = url;
+	}
+});
 	const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(
 		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
 	);
