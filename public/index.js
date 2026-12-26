@@ -5,6 +5,7 @@ const frameElement = document.getElementById("sj-frame");
 const frameUrl = document.getElementById("sj-frame-url");
 const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
+const topForm = document.getElementById("sj-top-form");
 
 let controller;
 let frame;
@@ -51,6 +52,16 @@ form.addEventListener("submit", async (e) => {
 		showErrorScreen(error.message, error.stack);
 	}
 });
+
+topForm.addEventListener("submit", async (e) => {
+	e.preventDefault();
+	try {
+		await navigate(frameUrl.value);
+	} catch (err) {
+		showErrorScreen(err.message, err.stack);
+	}
+});
+
 
 const goto = new URL(location.href).searchParams.get("goto");
 if (goto) {

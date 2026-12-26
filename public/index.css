@@ -376,7 +376,8 @@ footer {
 	max-width: 440px;
 }
 
-.shortcut-btn {
+.shortcut-btn,
+.shortcut-btn1 {
 	background: #000;
 	color: #fff;
 	font-family: inherit;
@@ -385,10 +386,12 @@ footer {
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	border-radius: 50px;
 	cursor: pointer;
+	text-decoration: none;
 	transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 
-.shortcut-btn:hover {
+.shortcut-btn:hover,
+.shortcut-btn1:hover {
 	border-color: rgba(255, 255, 255, 0.7);
   transform:translateY(-2px);
 	background: #111;
