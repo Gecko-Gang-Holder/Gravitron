@@ -32,18 +32,21 @@ body {
 }
 
 #sj-frame-wrapper {
-	position: absolute;
+	position: fixed;
 	top: 0;
 	left: 0;
 	width: 100vw;
 	height: 100vh;
 	display: none;
 	flex-direction: column;
+	background: #000;
+	z-index: 9999;
 }
 
 #sj-frame {
 	border: none;
 	flex: 1;
+	width: 100%;
 	background-color: #111;
 }
 
@@ -182,13 +185,16 @@ footer a:hover {
 
 #sj-frame-url {
 	color: #fff;
-	margin: 0.25em;
+	margin: 0;
+	padding: 6px 12px;
+	background: #111;
 	font-family: monospace;
+	font-size: 13px;
 	text-overflow: ellipsis;
 	overflow: hidden;
 	white-space: nowrap;
-	text-wrap: nowrap;
 }
+
 .bg-animation {
   position: fixed;
   top: 0;
