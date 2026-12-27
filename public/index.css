@@ -125,6 +125,37 @@ footer a:hover {
 	text-decoration: underline;
 }
 
+@media (max-width: 600px) {
+	footer {
+		margin: auto 12px 14px;
+		line-height: 1.5;
+	}
+
+	footer > div {
+		display: grid;
+		grid-template-columns: repeat(2, auto);
+		justify-content: center;
+		justify-items: center;
+		gap: 6px 16px;
+		margin-bottom: 8px;
+	}
+
+	footer > div > span {
+		grid-column: 1 / -1;
+	}
+
+	footer a,
+	footer span {
+		margin: 0;
+		font-size: 12px;
+	}
+
+	footer span {
+		display: inline;
+		white-space: nowrap;
+	}
+}
+
 .desc p {
 	width: 560px;
 	color: rgba(253, 253, 253, 0.514);
