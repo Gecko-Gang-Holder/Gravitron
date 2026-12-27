@@ -17,13 +17,43 @@ let nextTabId = 1;
 
 const STORAGE_KEY = "gravitron-tabs-v1";
 
+const SEARCH_TEMPLATE = "https://google.com/search?q=%s";
+
+/**
+ * @param {string} input
+ * @param {string} template Template for a search query.
+ * @returns {string} Fully qualified URL
+ */
+function search(input, template = SEARCH_TEMPLATE) {
+    try {
+        // input is a valid URL (e.g., https://example.com)
+        const parsed = new URL(input);
+        if (/^https?:$/.test(parsed.protocol)) {
+            return parsed.toString();
+        }
+    } catch (err) {
+        // input was not a valid URL
+    }
+
+    try {
+        // input is a valid URL when https:// is added to the start
+        const url = new URL(`https://${input}`);
+        // only if the hostname has a TLD/subdomain and no spaces
+        if (url.hostname.includes(".") && !/\s/.test(input)) {
+            return url.toString();
+        }
+    } catch (err) {
+        // input was not a valid URL
+    }
+
+    // Treat the input as a search query
+    return template.replace("%s", encodeURIComponent(input));
+}
+
 function normalizeUrl(value) {
-    let url = String(value || "").trim();
-    if (!url) throw new Error("Enter a website address.");
-    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-    const parsed = new URL(url);
-    if (!/^https?:$/.test(parsed.protocol)) throw new Error("Only HTTP and HTTPS addresses are supported.");
-    return parsed.href;
+    const input = String(value || "").trim();
+    if (!input) throw new Error("Enter a website address or search query.");
+    return search(input, SEARCH_TEMPLATE);
 }
 
 function getTab(id = activeTabId) {
