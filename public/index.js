@@ -286,7 +286,7 @@ document.getElementById("sj-reload-btn").addEventListener("click", () => {
     try { tab?.iframe?.contentWindow?.location.reload(); } catch { /* Scramjet controls the proxied frame. */ }
 });
 
-// Keyboard shortcuts: Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1..9.
+
 document.addEventListener("keydown", event => {
     if (!event.ctrlKey || event.altKey || event.metaKey) return;
     const key = event.key.toLowerCase();
@@ -310,7 +310,7 @@ document.addEventListener("keydown", event => {
     }
 });
 
-// Existing homepage shortcuts continue to navigate the currently selected tab.
+
 document.querySelectorAll("#sj-shortcuts .shortcut-btn").forEach(button => {
     button.addEventListener("click", async () => {
         try { await navigate(button.dataset.url); }
@@ -318,7 +318,7 @@ document.querySelectorAll("#sj-shortcuts .shortcut-btn").forEach(button => {
     });
 });
 
-// User-created shortcuts, stored separately from the built-in shortcuts.
+
 const shortcutsContainer = document.getElementById("sj-shortcuts");
 const addShortcutBtn = document.getElementById("add-shortcut");
 let savedShortcuts = [];
@@ -374,8 +374,6 @@ addShortcutBtn?.addEventListener("click", () => {
     });
     document.getElementById("cancel-shortcut").addEventListener("click", () => shortcutForm.remove());
 });
-
-// Existing settings and particle preference.
 const settingsModal = document.getElementById("settings-modal");
 const openSettingsBtn = document.getElementById("open-settings-btn");
 const closeSettingsBtn = document.getElementById("close-settings-btn");
@@ -421,7 +419,6 @@ async function restoreTabs() {
     switchTab(restoredActive);
 }
 
-// Handle Scramjet's escaped-link return route without losing the saved tab list.
 const goto = new URL(location.href).searchParams.get("goto");
 if (goto) {
     history.replaceState(null, "", location.pathname);

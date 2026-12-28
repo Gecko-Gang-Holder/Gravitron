@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Gravitron</title>
+		<link rel="icon" type="image/png" sizes="512x512" href="images/GravitronSmall.png" />	
+		<link rel="stylesheet" href="index.css">
+		<link rel="stylesheet" href="games.css">
+		<meta name="robots" content="noindex" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<script src="bootstrap-init.js"></script>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+	</head>
+<body>
+    <div class="games-header">
+        <a href="index.html">&larr; Home</a>
+        <img src="images/GravitronSmallnobg.png" alt="Gravitron" />
+        <h1 class="gametitle">Gravitron Games</h1>
+        <p class="credits">Games courtesy of 3kh0 on <a class="credits" href="https://github.com/3kh0" target="_blank">GitHub</a></p>
+    </div>
+		<div class="bg-animation">
+			<div id="stars"></div>
+			<div id="stars2"></div>
+			<div id="stars3"></div>
+			<div id="stars4"></div>
+		</div>
+		<div id="games-container"></div>
+
+        <template id="game-card-template">
+            <div class="game-card">
+                <img src="images/GravitronSmallnobg.png" alt="Game Thumbnail" />
+                <h2 class="game-title">Game Title</h2>
+                <p class="game-description">Brief description of the game goes here.</p>
+            </div>
+        </template>
+
+        <script src="games.js"></script>
+</body>
+</html>
