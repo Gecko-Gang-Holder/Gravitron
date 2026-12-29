@@ -155,6 +155,7 @@ function switchTab(id) {
     if (selected.isHome) {
         frameWrapper.style.display = "none";
         address.value = selected.url || "";
+        frameUrl.value = "Gravitron://home";
     } else {
         frameWrapper.style.display = "flex";
         frameUrl.value = selected.url || "";
