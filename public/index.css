@@ -800,3 +800,121 @@ footer {
     background: #191919;
     border-color: rgba(255, 255, 255, .45);
 }
+
+.cloaking-options {
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cloaking-options select,
+.cloaking-options select::picker(select) {
+  appearance: base-select;
+}
+
+.cloaking-options select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: #00000036;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: white;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.cloaking-options select::picker-icon {
+  color: rgba(255, 255, 255, 0.7);
+  transition: rotate 0.2s ease;
+}
+
+.cloaking-options select:open::picker-icon {
+  rotate: 180deg;
+}
+
+.cloaking-options select::picker(select) {
+  background-color: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  padding: 6px;
+  margin-top: 6px;
+
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transition: 
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    display 0.18s allow-discrete,
+    overlay 0.18s allow-discrete;
+}
+
+.cloaking-options select:open::picker(select) {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .cloaking-options select:open::picker(select) {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.cloaking-options select option {
+  color: white;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.cloaking-options select option:hover,
+.cloaking-options select option:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.cloaking-options select option:checked {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.cloaking-options select option::checkmark {
+  color: white;
+}
+
+.cloaking-options input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: #00000036;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+    font-family: inherit;
+    outline: none;
+}
+
+.cloaking-options input:focus {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.cloaking-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.cloaking-buttons button {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: white;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.cloaking-buttons button:hover {
+    background: #303030;
+}

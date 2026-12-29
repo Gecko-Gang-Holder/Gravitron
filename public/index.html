@@ -69,23 +69,56 @@
 
 
 		<div id="settings-modal" class="modal-overlay">
-			<div class="modal-box">
-				<div class="modal-header">
-					<h2>SETTINGS</h2>
-					<button type="button" id="close-settings-btn" class="modal-close">&times;</button>
-				</div>
-				<div class="setting-row">
-					<div>
-						<div class="setting-title">Background Particles</div>
-						<div class="setting-desc">Toggle animated stars</div>
-					</div>
-					<label class="switch">
-						<input type="checkbox" id="toggle-particles" checked />
-						<span class="slider"></span>
-					</label>
-				</div>
-			</div>
-		</div>
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>SETTINGS</h2>
+            <button type="button" id="close-settings-btn" class="modal-close">&times;</button>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <div class="setting-title">Background Particles</div>
+                <div class="setting-desc">Toggle animated stars</div>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="toggle-particles" checked />
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-row">
+            <div>
+                <div class="setting-title">Tab Cloaking</div>
+                <div class="setting-desc">Customize the browser tab's appearance</div>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" id="toggle-cloaking">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="cloaking-options">
+            <div class="setting-title">Presets</div>
+
+            <select id="cloaking-presets">
+                <option value="">Choose a preset...</option>
+            </select>
+
+            <div class="setting-title">Page Title</div>
+            <input type="text" id="cloaking-title" placeholder="Enter page title">
+
+            <div class="setting-title">Favicon URL</div>
+            <input type="text" id="cloaking-favicon" placeholder="Enter favicon URL">
+
+            <div class="cloaking-buttons">
+                <button type="button" id="cloaking-apply">Apply</button>
+                <button type="button" id="cloaking-reset">Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 		<footer>
     		<div>

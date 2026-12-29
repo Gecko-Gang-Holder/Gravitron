@@ -1,5 +1,7 @@
 ![Gravitron Logo](public/images/GravitronLargenobg.png)
 
+Gravitron V1.0.1
+
 #
 
 A next-gen web proxy based on Scramjet used to bypass internet restrictions.

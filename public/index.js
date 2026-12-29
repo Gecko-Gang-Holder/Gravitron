@@ -8,6 +8,25 @@ const errorCode = document.getElementById("sj-error-code");
 const topForm = document.getElementById("sj-top-form");
 const tabList = document.getElementById("tab-list");
 const newTabButton = document.getElementById("new-tab");
+const presetSelect = document.getElementById("cloaking-presets");
+
+const CLOAKING_PRESETS = [
+    {
+        name: "Default",
+        title: "Gravitron",
+        favicon: "images/GravitronSmallnobg.png"
+    },
+    {
+        name: "Clever",
+        title: "Resources",
+        favicon: "https://assets.clever.com/launchpad/c1b100433/favicon.ico?1"
+    },
+    {
+        name: "Canvas",
+        title: "Dashboard",
+        favicon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico"
+    }
+];
 
 let controller;
 let controllerPromise;
@@ -427,3 +446,109 @@ if (goto) {
 } else {
     restoreTabs();
 }
+
+(() => {
+    const toggle = document.getElementById("toggle-cloaking");
+    const titleInput = document.getElementById("cloaking-title");
+    const faviconInput = document.getElementById("cloaking-favicon");
+    const applyButton = document.getElementById("cloaking-apply");
+    const resetButton = document.getElementById("cloaking-reset");
+
+    if (!toggle || !titleInput || !faviconInput || !applyButton || !resetButton || !presetSelect) return;
+
+    CLOAKING_PRESETS.forEach((preset, index) => {
+    const option = document.createElement("option");
+
+    option.value = index;
+    option.textContent = preset.name;
+
+    presetSelect.appendChild(option);
+});
+
+presetSelect.addEventListener("change", () => {
+    const preset = CLOAKING_PRESETS[presetSelect.value];
+
+    if (!preset) return;
+
+    titleInput.value = preset.title;
+    faviconInput.value = preset.favicon;
+});
+
+    const STORAGE_KEY = "gravitron-cloaking";
+
+    const originalTitle = document.title;
+    const originalFavicon = document.querySelector('link[rel~="icon"]')?.href || "";
+
+    let faviconElement = document.querySelector('link[rel~="icon"]');
+
+    if (!faviconElement) {
+        faviconElement = document.createElement("link");
+        faviconElement.rel = "icon";
+        document.head.appendChild(faviconElement);
+    }
+
+    function applyCloaking(enabled, title, favicon) {
+        document.title = enabled && title ? title : originalTitle;
+        faviconElement.href = enabled && favicon ? favicon : originalFavicon;
+    }
+
+    let savedSettings = {};
+
+    try {
+        savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+        savedSettings = {};
+    }
+
+    toggle.checked = savedSettings.enabled === true;
+    titleInput.value = savedSettings.title || "";
+    faviconInput.value = savedSettings.favicon || "";
+
+    applyCloaking(
+        toggle.checked,
+        titleInput.value,
+        faviconInput.value
+    );
+
+    toggle.addEventListener("change", () => {
+        const settings = {
+            enabled: toggle.checked,
+            title: titleInput.value.trim(),
+            favicon: faviconInput.value.trim()
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+
+        applyCloaking(
+            settings.enabled,
+            settings.title,
+            settings.favicon
+        );
+    });
+
+    applyButton.addEventListener("click", () => {
+        const settings = {
+            enabled: toggle.checked,
+            title: titleInput.value.trim(),
+            favicon: faviconInput.value.trim()
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+
+        applyCloaking(
+            settings.enabled,
+            settings.title,
+            settings.favicon
+        );
+    });
+
+    resetButton.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+
+        toggle.checked = false;
+        titleInput.value = "";
+        faviconInput.value = "";
+
+        applyCloaking(false, "", "");
+    });
+})();
