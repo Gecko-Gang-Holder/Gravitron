@@ -113,7 +113,9 @@ footer span {
 	font-size: 15px;
 }
 
-#credits {
+.footer-right {
+	display: flex;
+	align-items: center;
 	margin-left: auto;
 }
 
@@ -147,6 +149,12 @@ footer a:hover {
  
 	footer > div > span {
 		grid-column: 1 / -1;
+	}
+
+	.footer-right {
+		grid-column: 1 / -1;
+		justify-content: center;
+		margin-left: 0;
 	}
 
 	footer a,

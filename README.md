@@ -1,6 +1,6 @@
 ![Gravitron Logo](public/images/GravitronLargenobg.png)
 
-Gravitron V1.0.1
+Gravitron V1.0.3
 
 #
 

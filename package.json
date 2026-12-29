@@ -1,6 +1,6 @@
 {
 	"name": "Gravitron",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"description": "![Gravitron Logo](public/images/GravitronLargenobg.png)",
 	"main": "server.js",
 	"type": "module",

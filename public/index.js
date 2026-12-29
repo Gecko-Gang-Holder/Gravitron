@@ -472,6 +472,17 @@ presetSelect.addEventListener("change", () => {
 
     titleInput.value = preset.title;
     faviconInput.value = preset.favicon;
+    toggle.checked = true;
+
+    const settings = {
+        enabled: true,
+        title: preset.title,
+        favicon: preset.favicon
+    };
+
+    localStorage.setItem("gravitron-cloaking", JSON.stringify(settings));
+
+    applyCloaking(true, preset.title, preset.favicon);
 });
 
     const STORAGE_KEY = "gravitron-cloaking";
@@ -552,3 +563,23 @@ presetSelect.addEventListener("change", () => {
         applyCloaking(false, "", "");
     });
 })();
+
+document.getElementById("about-blank-btn")?.addEventListener("click", () => {
+    const newTab = window.open("about:blank", "_blank");
+    if (!newTab) {
+        alert("Pop-up blocked. Allow pop-ups for Gravitron.");
+        return;
+    }
+
+    const doc = newTab.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html>
+<head>
+    <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;}</style>
+</head>
+<body><iframe src="${location.href}"></iframe></body>
+</html>`);
+    doc.close();
+});
+
