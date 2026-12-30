@@ -39,3 +39,7 @@ Dependencies:
 - Install packages with `npm install`
 - Run on port 3030 with `npm run dev`
 - Then go to localhost:3030
+
+## Adding to Gravitron
+
+We are open to new features being added! Just fork the repo, add the feature and send a push request!
