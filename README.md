@@ -43,3 +43,7 @@ Dependencies:
 ## Adding to Gravitron
 
 We are open to new features being added! Just fork the repo, add the feature and send a push request!
+
+#
+
+Gravitron is NOT intended for school or work use.
